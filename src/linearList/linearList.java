@@ -10,27 +10,39 @@ public class linearList<DataType> {
     public static final int MaxSize = 100;
 
     public linearList() {
-        Object[] data = new Object[MaxSize];
+        this(MaxSize);
+    }
+
+    public linearList(int capacity) {
+        if (capacity < 0) {
+            throw new IllegalArgumentException("capacity must be nonnegative");
+        }
+        data = new Object[capacity];
     }
 
     public linearList(DataType[] a, final int len) {
+        this();
+        int maxLength = Math.min(a.length, data.length);
+        if (len < 0 || len > maxLength) {
+            throw new IllegalArgumentException("length must be between 0 and " + maxLength);
+        }
         for (int i = 0; i < len; i++) {
             data[i] = a[i];
         }
         this.len = len;
     }
 
-    @SuppressWarnings("unchecked")
     public DataType remove(int index) {
-        var temp = data[index];
+        var temp = get(index);
 
         for (int i = index; i < len - 1; i++) {
             data[i] = data[i + 1];
         }
 
         len--;
+        data[len] = null;
 
-        return (DataType) temp;
+        return temp;
     }
 
     public int locate(DataType data) {
@@ -45,26 +57,23 @@ public class linearList<DataType> {
 
     public void insert(int index, DataType data) {
         if (index < 0 || index > len) {
-            throw new IllegalArgumentException("index out of range");
+            throw new IllegalArgumentException("index out of range: " + index);
+        }
+        if (len == this.data.length) {
+            throw new IllegalStateException("list is full (capacity " + this.data.length + ")");
         }
 
-        if (index < MaxSize) {
-            for (int i = len - 1; i >= index; i--) {
-                this.data[i + 1] = this.data[i];
-            }
-
-            this.data[index] = data;
-            len++;
+        for (int i = len - 1; i >= index; i--) {
+            this.data[i + 1] = this.data[i];
         }
 
-        if (index  == 100) {
-            this.data[index] = data;
-            len = MaxSize;
-        }
+        this.data[index] = data;
+        len++;
     }
 
     @SuppressWarnings("unchecked")
     public DataType get(int index) {
+        Objects.checkIndex(index, len);
         return (DataType) data[index];
     }
 
@@ -73,30 +82,19 @@ public class linearList<DataType> {
     }
 
     public void empty() {
-        // 原实现 delete[] data 无法用于成员数组。
-        throw new UnsupportedOperationException("delete[] data");
+        for (int i = 0; i < len; i++) {
+            data[i] = null;
+        }
+        len = 0;
     }
 
     public void display() {
         for (int i = 0; i < len; i++) {
             System.out.print(data[i] + " ");
         }
+        System.out.println();
     }
 
-    // public Object[] getPointer() {
-    //     return data;
-    // }
-    //
-    // public void push_back(DataType d) {
-    //     data[len] = d;
-    //     len++;
-    // }
-    //
-    // public boolean sort() {
-    //     java.util.Arrays.sort(data, 0, len);
-    //     return true;
-    // }
-
-    private final Object[] data = new Object[MaxSize];
+    private final Object[] data;
     private int len = 0;
 }
